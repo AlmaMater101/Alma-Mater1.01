@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Alma Mater</title>
+
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f5f5f5;
+    color: #111;
+  }
+
+  .container {
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  h1 {
+    text-align: center;
+    margin-bottom: 5px;
+  }
+
+  .tagline {
+    text-align: center;
+    color: #555;
+    margin-bottom: 20px;
+    font-size: 14px;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+
+  .athlete-img {
+    width: 100%;
+    border-radius: 8px;
+    margin-bottom: 15px;
+  }
+
+  .name {
+    font-size: 20px;
+    font-weight: bold;
+    text-align: center;
+  }
+
+  .sport {
+    text-align: center;
+    color: #777;
+    margin-bottom: 15px;
+  }
+
+  input {
+    width: 100%;
+    padding: 12px;
+    font-size: 16px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+  }
+
+  .feedback {
+    margin-top: 15px;
+    text-align: center;
+    font-weight: bold;
+  }
+
+  .correct {
+    color: #1a7f37;
+  }
+
+  .wrong {
+    color: #b42318;
+  }
+
+  .stats {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 14px;
+    color: #444;
+  }
+</style>
+</head>
+
+<body>
+<div class="container">
+  <h1>Alma Mater</h1>
+  <div class="tagline">Name the college. Test your ball knowledge.</div>
+
+  <div class="card">
+    <img id="athleteImg" class="athlete-img" />
+    <div id="athleteName" class="name"></div>
+    <div id="athleteSport" class="sport"></div>
+
+    <input id="collegeInput" list="collegeList" placeholder="Start typing a college..." autocomplete="off"/>
+
+    <datalist id="collegeList"></datalist>
+
+    <div id="feedback" class="feedback"></div>
+  </div>
+
+  <div class="stats">
+    Streak: <span id="streak">0</span> |
+    Best: <span id="best">0</span>
+  </div>
+</div>
+
+<script>
+const athletes = [
+  {
+    name: "LeBron James",
+    sport: "NBA",
+    image: "https://upload.wikimedia.org/wikipedia/commons/2/2e/LeBron_James_Lakers.jpg",
+    colleges: [],
+    straightToPro: true
+  },
+  {
+    name: "Stephen Curry",
+    sport: "NBA",
+    image: "https://upload.wikimedia.org/wikipedia/commons/8/82/Stephen_Curry_dribbling_2016.jpg",
+    colleges: ["Davidson College"]
+  },
+  {
+    name: "Josh Allen",
+    sport: "NFL",
+    image: "https://upload.wikimedia.org/wikipedia/commons/7/7a/Josh_Allen_Bills.jpg",
+    colleges: ["University of Wyoming"]
+  },
+  {
+    name: "Tom Brady",
+    sport: "NFL",
+    image: "https://upload.wikimedia.org/wikipedia/commons/5/55/Tom_Brady_2019.jpg",
+    colleges: ["University of Michigan"]
+  }
+];
+
+const colleges = [
+  "University of Michigan",
+  "Davidson College",
+  "University of Wyoming",
+  "UCLA",
+  "University of North Carolina",
+  "Duke University",
+  "Louisiana State University",
+  "University of Southern California"
+];
+
+let currentAthlete;
+let streak = 0;
+let best = localStorage.getItem("best") || 0;
+
+document.getElementById("best").textContent = best;
+
+const input = document.getElementById("collegeInput");
+const list = document.getElementById("collegeList");
+const feedback = document.getElementById("feedback");
+
+colleges.forEach(c => {
+  const option = document.createElement("option");
+  option.value = c;
+  list.appendChild(option);
+});
+
+function loadAthlete() {
+  feedback.textContent = "";
+  input.value = "";
+  currentAthlete = athletes[Math.floor(Math.random() * athletes.length)];
+
+  document.getElementById("athleteImg").src = currentAthlete.image;
+  document.getElementById("athleteName").textContent = currentAthlete.name;
+  document.getElementById("athleteSport").textContent = currentAthlete.sport;
+}
+
+input.addEventListener("change", () => {
+  checkAnswer(input.value);
+});
+
+function checkAnswer(answer) {
+  let correct = false;
+
+  if (currentAthlete.straightToPro) {
+    correct = answer.toLowerCase().includes("none") || answer === "";
+  } else {
+    correct = currentAthlete.colleges.some(c =>
+      c.toLowerCase() === answer.toLowerCase()
+    );
+  }
+
+  if (correct) {
+    streak++;
+    feedback.textContent = "Correct";
+    feedback.className = "feedback correct";
+  } else {
+    streak = 0;
+    feedback.textContent = "Wrong. Correct answer: " +
+      (currentAthlete.straightToPro ? "Straight to Pro" : currentAthlete.colleges.join(", "));
+    feedback.className = "feedback wrong";
+  }
+
+  if (streak > best) {
+    best = streak;
+    localStorage.setItem("best", best);
+    document.getElementById("best").textContent = best;
+  }
+
+  document.getElementById("streak").textContent = streak;
+
+  setTimeout(loadAthlete, 1200);
+}
+
+loadAthlete();
+</script>
+</body>
+</html>
